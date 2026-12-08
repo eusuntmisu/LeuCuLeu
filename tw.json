@@ -2,5 +2,6 @@
   "resource": "plati",
   "title": "nume",
   "done": "finalizat",
-  "sample": { "tip": "abonament", "frecventa": "anual", "suma": 75 }
+  "sample": { "tip": "abonament", "frecventa": "anual", "suma": 75, "categorie_id": 1 },
+  "categories": "categorii"
 }

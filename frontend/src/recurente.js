@@ -42,6 +42,8 @@ function plataNoua(model, data) {
     frecventa: model.frecventa,
     suma: model.suma,
     data,
+    categorie_id: model.categorie_id ?? null,
+    categorie_nume: model.categorie_nume ?? null,
     finalizat: false,
     anulat: false,
   };
@@ -86,7 +88,7 @@ export function fetchPlatiSincronizate() {
       for (const p of platiDeGenerat(plati)) {
         create.push(await createPlata(p));
       }
-      return [...plati, ...create];
+      return [...create, ...plati];
     })().finally(() => {
       sincronizareInCurs = null;
     });

@@ -78,3 +78,24 @@
   opacity: 0.6;
   cursor: wait;
 }
+
+.actions :global(.btn) {
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
+
+.renunta {
+  margin-top: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.renunta:hover {
+  background: var(--accent-soft);
+}

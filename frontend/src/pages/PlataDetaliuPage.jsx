@@ -1,31 +1,31 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { deletePlata, fetchPlata, fetchPlati } from "../api.js";
+import PlataForm from "../components/PlataForm.jsx";
+import { deletePlata, fetchCategorii, fetchPlata, fetchPlati, updatePlata } from "../api.js";
 import { comutaAnulare, confirmaAnularea, platiUlterioare } from "../recurente.js";
 import { ETICHETE_FRECVENTA, ETICHETE_TIP, PLATI_PE_AN } from "../constants.js";
-import { ETICHETE_STATUS, statusPlata } from "../lunaHelper.js";
+import { ETICHETE_STATUS, formatRon, statusPlata } from "../lunaHelper.js";
 import styles from "./PlataDetaliuPage.module.css";
-
-function formatRon(valoare) {
-  return `${valoare.toLocaleString("ro-RO", { maximumFractionDigits: 2 })} RON`;
-}
 
 export default function PlataDetaliuPage() {
   const { id } = useParams();
   const [plata, setPlata] = useState(null);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [eroareActiune, setEroareActiune] = useState(null);
   const [seLucreaza, setSeLucreaza] = useState(false);
+  const [editare, setEditare] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     let ignore = false;
 
-    fetchPlata(id)
-      .then((data) => {
+    Promise.all([fetchPlata(id), fetchCategorii()])
+      .then(([data, dateCategorii]) => {
         if (!ignore) {
           setPlata(data);
+          setCategorii(dateCategorii);
           setError(null);
         }
       })
@@ -63,6 +63,13 @@ export default function PlataDetaliuPage() {
   const esteAbonament = plata.tip === "abonament";
   const status = ETICHETE_STATUS[statusPlata(plata)];
 
+  async function handleSave(modificari) {
+    const actualizata = await updatePlata(plata.id, modificari);
+    setPlata(actualizata);
+    setEditare(false);
+    setEroareActiune(null);
+  }
+
   async function handleCancel() {
     setSeLucreaza(true);
     setEroareActiune(null);
@@ -93,6 +100,28 @@ export default function PlataDetaliuPage() {
     }
   }
 
+  if (editare) {
+    return (
+      <section className={`panel ${styles.detail}`} data-testid="detail">
+        <Link to="/" className={styles.back}>
+          ← Înapoi la listă
+        </Link>
+        <h2>Editeaza tranzactia</h2>
+        <PlataForm
+          categorii={categorii}
+          initial={plata}
+          onSubmit={handleSave}
+          submitLabel="Salveaza"
+          resetDupaSalvare={false}
+          arataStatus
+        />
+        <button type="button" className={styles.renunta} onClick={() => setEditare(false)}>
+          Renunta
+        </button>
+      </section>
+    );
+  }
+
   return (
     <section className={`panel ${styles.detail}`} data-testid="detail">
       <Link to="/" className={styles.back}>
@@ -107,6 +136,9 @@ export default function PlataDetaliuPage() {
       <dl className={styles.fields}>
         <dt>Tip</dt>
         <dd>{ETICHETE_TIP[plata.tip] ?? plata.tip}</dd>
+
+        <dt>Categorie</dt>
+        <dd data-testid="detail-categorie">{plata.categorie_nume ?? "Fara categorie"}</dd>
 
         <dt>Frecvență</dt>
         <dd>
@@ -131,6 +163,9 @@ export default function PlataDetaliuPage() {
           </>
         )}
 
+        <dt>Adaugata la</dt>
+        <dd>{new Date(plata.created_at).toLocaleString("ro-RO")}</dd>
+
         <dt>ID</dt>
         <dd>{plata.id}</dd>
       </dl>
@@ -142,6 +177,15 @@ export default function PlataDetaliuPage() {
       )}
 
       <div className={styles.actions}>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setEditare(true)}
+          disabled={seLucreaza}
+          data-testid="detail-edit"
+        >
+          Editeaza
+        </button>
         {esteAbonament && (
           <button
             type="button"

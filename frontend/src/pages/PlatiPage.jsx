@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import PlataList from "../components/PlataList.jsx";
 import PlataForm from "../components/PlataForm.jsx";
-import { createPlata, deletePlata, updatePlata } from "../api.js";
+import { createPlata, deletePlata, fetchCategorii, updatePlata } from "../api.js";
 import {
   comutaAnulare,
   confirmaAnularea,
@@ -15,6 +15,7 @@ import styles from "./PlatiPage.module.css";
 
 export default function PlatiPage() {
   const [plati, setPlati] = useState([]);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [filtruTip, setFiltruTip] = useState("all");
@@ -26,8 +27,11 @@ export default function PlatiPage() {
     let ignore = false;
     async function load() {
       try {
-        const data = await fetchPlatiSincronizate();
-        if (!ignore) setPlati(data);
+        const [data, dateCategorii] = await Promise.all([fetchPlatiSincronizate(), fetchCategorii()]);
+        if (!ignore) {
+          setPlati(data);
+          setCategorii(dateCategorii);
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -98,7 +102,15 @@ export default function PlatiPage() {
   return (
     <div className={arataFormular ? styles.grid : `${styles.grid} ${styles.fullWidth}`}>
       {arataFormular && (
-        <PlataForm onAscunde={() => setArataFormular(false)} onAdd={handleAddPlata} />
+        <section className={`panel ${styles.sticky}`}>
+          <div className={styles.header}>
+            <h2>Adaugă tranzacție</h2>
+            <button type="button" className="icon-btn" onClick={() => setArataFormular(false)} title="Ascunde panoul">
+              ⬅
+            </button>
+          </div>
+          <PlataForm categorii={categorii} onSubmit={handleAddPlata} />
+        </section>
       )}
 
       <section className="panel">

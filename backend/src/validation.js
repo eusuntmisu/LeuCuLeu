@@ -31,7 +31,7 @@ function valideazaBoolean(body, camp, erori, date, partial) {
 }
 
 // partial = true pentru PATCH (se verifică doar câmpurile trimise).
-// existenta = plata din memorie, pentru PATCH: regulile dintre câmpuri (tip ↔ frecvență)
+// existenta = plata din baza de date, pentru PATCH: regulile dintre câmpuri (tip ↔ frecvență)
 // se verifică pe rezultatul final, nu doar pe ce s-a trimis.
 export function valideazaPlata(body, { partial = false, existenta = {} } = {}) {
   const erori = [];
@@ -88,6 +88,16 @@ export function valideazaPlata(body, { partial = false, existenta = {} } = {}) {
 
   valideazaBoolean(body, "finalizat", erori, date, partial);
   valideazaBoolean(body, "anulat", erori, date, partial);
+
+  // null sau lipsa = fara categorie
+  if (!partial || body.categorie_id !== undefined) {
+    const c = body.categorie_id ?? null;
+    if (c !== null && (!Number.isInteger(c) || c <= 0)) {
+      erori.push("categorie_id trebuie sa fie un id valid sau null");
+    } else {
+      date.categorie_id = c;
+    }
+  }
 
   // Reguli între câmpuri, pe plata așa cum va arăta după salvare
   if (erori.length === 0) {

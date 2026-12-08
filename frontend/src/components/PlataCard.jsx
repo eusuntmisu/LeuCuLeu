@@ -32,6 +32,9 @@ export default function PlataCard({ plata, urmatoarea, onToggle, onCancel, onDel
           <span className={`badge badge-${plata.frecventa}`}>
             {ETICHETE_FRECVENTA[plata.frecventa]}
           </span>
+          {plata.categorie_nume && (
+            <span className={styles.categorie} data-testid="item-categorie">{plata.categorie_nume}</span>
+          )}
           <span className={styles.date}>{plata.data}</span>
           {urmatoarea && (
             <span className={styles.next} data-testid="item-next">

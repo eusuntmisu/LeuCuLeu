@@ -1,77 +1,108 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, valideazaPlata } from "../validation.js";
 
 const router = Router();
 
-// Etapa 9: datele stau în memorie și se pierd la repornire (Etapa 10 le mută în MariaDB).
-// Exemplele din README: Spotify Family (activ), Abonament Sală (anulat), Licență GitHub Pro (anual).
-let plati = [
-  { id: 1, nume: "Spotify Family", tip: "abonament", frecventa: "lunar", suma: 60, data: "2026-09-12", finalizat: true, anulat: false },
-  { id: 2, nume: "Spotify Family", tip: "abonament", frecventa: "lunar", suma: 60, data: "2026-10-12", finalizat: true, anulat: false },
-  { id: 3, nume: "Spotify Family", tip: "abonament", frecventa: "lunar", suma: 60, data: "2026-11-12", finalizat: true, anulat: false },
-  { id: 4, nume: "Abonament Sală", tip: "abonament", frecventa: "lunar", suma: 180, data: "2026-10-05", finalizat: true, anulat: false },
-  { id: 5, nume: "Abonament Sală", tip: "abonament", frecventa: "lunar", suma: 180, data: "2026-11-05", finalizat: false, anulat: true },
-  { id: 6, nume: "Licență GitHub Pro", tip: "abonament", frecventa: "anual", suma: 450, data: "2026-03-15", finalizat: true, anulat: false },
-  { id: 7, nume: "Cumpărături Supermarket", tip: "onetime", frecventa: "none", suma: 250.5, data: "2026-09-28", finalizat: true, anulat: false },
-  { id: 8, nume: "Asigurare Mașină", tip: "onetime", frecventa: "none", suma: 1200, data: "2026-10-15", finalizat: true, anulat: false },
-  { id: 9, nume: "Netflix", tip: "abonament", frecventa: "lunar", suma: 50, data: "2026-11-10", finalizat: false, anulat: false },
-];
-let nextId = 10;
+// Etapa 11 il inlocuieste cu id-ul din token
+const DEMO_USER_ID = 1;
 
-// Validează :id și găsește plata, sau răspunde cu 400 / 404
-function gasesteIndex(req, res) {
+const SELECT_PLATA = `
+  SELECT p.id, p.nume, p.tip, p.frecventa, p.suma,
+         DATE_FORMAT(p.data, '%Y-%m-%d') AS data,
+         p.finalizat, p.anulat, p.categorie_id,
+         c.nume AS categorie_nume, p.created_at
+  FROM plati p
+  LEFT JOIN categorii c ON c.id = p.categorie_id
+`;
+
+// MariaDB intoarce BOOLEAN ca 0 sau 1
+function mapPlata(row) {
+  return { ...row, finalizat: Boolean(row.finalizat), anulat: Boolean(row.anulat) };
+}
+
+async function getPlata(id, userId) {
+  const [rows] = await pool.query(`${SELECT_PLATA} WHERE p.id = ? AND p.user_id = ?`, [id, userId]);
+  return rows.length ? mapPlata(rows[0]) : null;
+}
+
+async function loadPlata(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: "Id invalid" });
-    return -1;
+    return null;
   }
-  const index = plati.findIndex((p) => p.id === id);
-  if (index === -1) {
-    res.status(404).json({ error: "Plata nu există" });
+  const plata = await getPlata(id, DEMO_USER_ID);
+  if (!plata) {
+    res.status(404).json({ error: "Plata nu exista" });
+    return null;
   }
-  return index;
+  return plata;
 }
 
-// GET /plati
-router.get("/", (req, res) => {
-  res.json(plati);
+router.get("/", async (req, res) => {
+  const [rows] = await pool.query(
+    `${SELECT_PLATA} WHERE p.user_id = ? ORDER BY p.data DESC, p.id DESC`,
+    [DEMO_USER_ID]
+  );
+  res.json(rows.map(mapPlata));
 });
 
-// GET /plati/:id
-router.get("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  res.json(plati[index]);
+router.get("/:id", async (req, res) => {
+  const plata = await loadPlata(req, res);
+  if (plata) res.json(plata);
 });
 
-// POST /plati
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const { erori, date } = valideazaPlata(req.body ?? {});
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  const plata = { id: nextId++, ...date };
-  plati.push(plata);
-  res.status(201).json(plata);
+  const [result] = await pool.query(
+    `INSERT INTO plati (user_id, categorie_id, nume, tip, frecventa, suma, data, finalizat, anulat)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      DEMO_USER_ID,
+      date.categorie_id,
+      date.nume,
+      date.tip,
+      date.frecventa,
+      date.suma,
+      date.data,
+      date.finalizat,
+      date.anulat,
+    ]
+  );
+  res.status(201).json(await getPlata(result.insertId, DEMO_USER_ID));
 });
 
-// PATCH /plati/:id (modificare parțială)
-router.patch("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  const { erori, date } = valideazaPlata(req.body ?? {}, { partial: true, existenta: plati[index] });
+router.patch("/:id", async (req, res) => {
+  const plata = await loadPlata(req, res);
+  if (!plata) return;
+
+  const { erori, date } = valideazaPlata(req.body ?? {}, { partial: true, existenta: plata });
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  plati[index] = { ...plati[index], ...date };
-  res.json(plati[index]);
+
+  // numele coloanelor vin din cheile acceptate de valideazaPlata, nu din ce trimite clientul
+  const coloane = Object.keys(date);
+  if (coloane.length === 0) {
+    return res.status(400).json({ error: "Nimic de actualizat" });
+  }
+  const set = coloane.map((col) => `${col} = ?`).join(", ");
+  await pool.query(`UPDATE plati SET ${set} WHERE id = ? AND user_id = ?`, [
+    ...coloane.map((col) => date[col]),
+    plata.id,
+    DEMO_USER_ID,
+  ]);
+  res.json(await getPlata(plata.id, DEMO_USER_ID));
 });
 
-// DELETE /plati/:id
-router.delete("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  plati.splice(index, 1);
+router.delete("/:id", async (req, res) => {
+  const plata = await loadPlata(req, res);
+  if (!plata) return;
+  await pool.query("DELETE FROM plati WHERE id = ? AND user_id = ?", [plata.id, DEMO_USER_ID]);
   res.status(204).end();
 });
 

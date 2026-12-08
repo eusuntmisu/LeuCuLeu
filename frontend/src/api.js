@@ -35,3 +35,7 @@ export function deletePlata(id) {
 export function fetchPlata(id) {
   return request(`/plati/${id}`);
 }
+
+export function fetchCategorii() {
+  return request("/categorii");
+}

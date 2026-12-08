@@ -130,7 +130,8 @@ Transactions can be added from the page. The form is controlled (every field has
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
-- [ ] Stage 10: MariaDB and full CRUD
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
 
 ## Status Checklist (Stage 7)
 
@@ -186,3 +187,29 @@ curl -s -w '  -> %{http_code}\n' http://localhost:3001/plati/999
 curl -s -w '  -> %{http_code}\n' -X DELETE http://localhost:3001/plati/10
 ```
 Expected: 200, 201, 400, 404, 204.
+
+## Stage 10: MariaDB and full CRUD
+MariaDB runs in Docker. Data lives in three tables (`users`, `categorii`, `plati`), with foreign keys (`ON DELETE CASCADE` for the owner, `ON DELETE SET NULL` for the category), `ENUM` columns for `tip` and `frecventa` and `BOOLEAN` columns for `finalizat` and `anulat`. The backend connects through a connection pool (`backend/src/db.js`), every query is parameterized with `?`, and a `LEFT JOIN` brings the category name with every payment. `GET /categorii` lists the categories for the form. A missing category gets `400` instead of `500`. Editing is done on the detail page, with the same form used for adding.
+
+```
+cp .env.example .env                    # then change the passwords
+cp backend/.env.example backend/.env    # same DB_* values as the root .env
+docker compose up -d                    # first start runs database/schema.sql
+cd backend && npm install && npm run dev
+cd frontend && npm install && npm run dev
+```
+`docker compose down` stops the database and keeps the data; `docker compose down -v` deletes it, so the next `up -d` loads the sample data from `database/schema.sql` again.
+
+## Status Checklist (Stage 10)
+
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S10-R1 | three tables with primary and foreign keys | [Link to database/schema.sql](#) | read |
+| S10-R2 | data survives server and container restart | [Link to docker-compose.yml](#) (volume) | restart, refresh |
+| S10-R3 | list shows the category name via JOIN | [Link to routes/plati.js](#) (SELECT_PLATA) | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | [Link to PlataDetaliuPage.jsx](#), [Link to PlataForm.jsx](#) | try each |
+| S10-R5 | no SQL built from client values | [Link to routes/plati.js](#) (all queries use ?) | search for ${ in queries |
+| S10-R6 | .env not on GitHub, app user is not root | [Link to .gitignore](#), [Link to backend/.env.example](#) | repo file list |
+| S10-R7 | compose up starts the DB, down -v resets it | [Link to docker-compose.yml](#) | run both |
+| S10-R8 | README Stage 10 section + AI log | [Link to README.md](#), [Link to ai-log/etapa-10.md](#) | read |
+| S10-R9 | commit "Stage 10" pushed | [Link to commit](#) | commit history |

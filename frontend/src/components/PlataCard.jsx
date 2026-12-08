@@ -35,6 +35,9 @@ export default function PlataCard({ plata, urmatoarea, onToggle, onCancel, onDel
           {plata.categorie_nume && (
             <span className={styles.categorie} data-testid="item-categorie">{plata.categorie_nume}</span>
           )}
+          {plata.metoda_nume && (
+            <span className={styles.categorie} data-testid="item-metoda">{plata.metoda_nume}</span>
+          )}
           <span className={styles.date}>{plata.data}</span>
           {urmatoarea && (
             <span className={styles.next} data-testid="item-next">

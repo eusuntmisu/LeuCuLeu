@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import PlataList from "../components/PlataList.jsx";
 import PlataForm from "../components/PlataForm.jsx";
-import { createPlata, deletePlata, fetchCategorii, updatePlata } from "../api.js";
+import { createPlata, deletePlata, fetchCategorii, fetchMetode, updatePlata } from "../api.js";
 import {
   comutaAnulare,
   confirmaAnularea,
@@ -16,6 +16,7 @@ import styles from "./PlatiPage.module.css";
 export default function PlatiPage() {
   const [plati, setPlati] = useState([]);
   const [categorii, setCategorii] = useState([]);
+  const [metode, setMetode] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [filtruTip, setFiltruTip] = useState("all");
@@ -27,10 +28,15 @@ export default function PlatiPage() {
     let ignore = false;
     async function load() {
       try {
-        const [data, dateCategorii] = await Promise.all([fetchPlatiSincronizate(), fetchCategorii()]);
+        const [data, dateCategorii, dateMetode] = await Promise.all([
+          fetchPlatiSincronizate(),
+          fetchCategorii(),
+          fetchMetode(),
+        ]);
         if (!ignore) {
           setPlati(data);
           setCategorii(dateCategorii);
+          setMetode(dateMetode);
         }
       } catch (err) {
         if (!ignore) setError(err.message);
@@ -109,7 +115,7 @@ export default function PlatiPage() {
               ⬅
             </button>
           </div>
-          <PlataForm categorii={categorii} onSubmit={handleAddPlata} />
+          <PlataForm categorii={categorii} metode={metode} onSubmit={handleAddPlata} />
         </section>
       )}
 

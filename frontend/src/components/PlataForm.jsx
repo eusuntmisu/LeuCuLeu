@@ -9,12 +9,13 @@ const AN_MIN = 2020;
 const AN_MAX = 2030;
 
 function plataGoala() {
-  return { nume: "", tip: "abonament", frecventa: "lunar", suma: "", data: dataAzi(), categorie_id: null, finalizat: false };
+  return { nume: "", tip: "abonament", frecventa: "lunar", suma: "", data: dataAzi(), categorie_id: null, metoda_id: null, finalizat: false };
 }
 
 // Folosit la adaugare (pagina cu lista) si la editare (pagina de detaliu)
 export default function PlataForm({
   categorii = [],
+  metode = [],
   initial,
   onSubmit,
   submitLabel = "Adaugă",
@@ -32,6 +33,7 @@ export default function PlataForm({
   const [luna, setLuna] = useState(lunaStart);
   const [an, setAn] = useState(anStart);
   const [categorieId, setCategorieId] = useState(start.categorie_id ?? null);
+  const [metodaId, setMetodaId] = useState(start.metoda_id ?? null);
   const [finalizat, setFinalizat] = useState(start.finalizat);
 
   const [eroare, setEroare] = useState("");
@@ -80,6 +82,7 @@ export default function PlataForm({
     setTip(gol.tip);
     setFrecventa(gol.frecventa);
     setCategorieId(gol.categorie_id);
+    setMetodaId(gol.metoda_id);
     setFinalizat(gol.finalizat);
   }
 
@@ -100,6 +103,7 @@ export default function PlataForm({
         suma: Number(suma),
         data: `${an}-${luna}-${String(zi).padStart(2, "0")}`,
         categorie_id: categorieId,
+        metoda_id: metodaId,
         finalizat,
       });
       if (resetDupaSalvare) reseteaza();
@@ -142,6 +146,19 @@ export default function PlataForm({
           <option value="">Fara categorie</option>
           {categorii.map((c) => (
             <option key={c.id} value={c.id}>{c.nume}</option>
+          ))}
+        </select>
+      </label>
+
+      <label>Metodă de plată
+        <select
+          value={metodaId ?? ""}
+          onChange={(e) => setMetodaId(e.target.value === "" ? null : Number(e.target.value))}
+          data-testid="form-metoda_id"
+        >
+          <option value="">Nespecificată</option>
+          {metode.map((m) => (
+            <option key={m.id} value={m.id}>{m.nume}</option>
           ))}
         </select>
       </label>

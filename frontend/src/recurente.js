@@ -44,6 +44,8 @@ function plataNoua(model, data) {
     data,
     categorie_id: model.categorie_id ?? null,
     categorie_nume: model.categorie_nume ?? null,
+    metoda_id: model.metoda_id ?? null,
+    metoda_nume: model.metoda_nume ?? null,
     finalizat: false,
     anulat: false,
   };

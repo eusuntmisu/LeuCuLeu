@@ -1,0 +1,17 @@
+/* Semnătura din colțul dreapta-jos: element normal, sub text, deci nu se suprapune
+   peste paragrafe și nu iese din chenar; mărimea scade pe ecrane înguste */
+.semnatura {
+  display: block;
+  text-align: right;
+  margin: 8px 0 -6px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 9vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+  opacity: 0.16;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}

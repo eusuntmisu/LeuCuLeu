@@ -43,7 +43,7 @@
 }
 
 .paid input:checked + span {
-  color: var(--accent-dark);
+  color: var(--success-dark);
 }
 
 .paid input:disabled,
@@ -99,8 +99,8 @@
 }
 
 .platit {
-  color: var(--accent-dark);
-  background: var(--accent-soft);
+  color: var(--success-dark);
+  background: var(--success-soft);
 }
 
 .neplatit {

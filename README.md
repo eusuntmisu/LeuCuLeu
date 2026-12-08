@@ -213,3 +213,32 @@ cd frontend && npm install && npm run dev
 | S10-R7 | compose up starts the DB, down -v resets it | [Link to docker-compose.yml](#) | run both |
 | S10-R8 | README Stage 10 section + AI log | [Link to README.md](#), [Link to ai-log/etapa-10.md](#) | read |
 | S10-R9 | commit "Stage 10" pushed | [Link to commit](#) | commit history |
+
+## Stage 11: authentication
+Register and login with a username **or** email and a password. Username and email are both unique. Passwords are stored only as bcrypt hashes (`$2b$10$...`), never as text and never sent back to the client. The session is a JWT signed by the server (HS256 with `JWT_SECRET`) and kept in an **httpOnly cookie**, not in `localStorage`, so scripts in the page cannot read it. Every route except `/auth/*` and `/health` is behind the `requireAuth` middleware, and the user id always comes from the token, never from the request body. Another user's payment gives `404` on read, update and delete. The server refuses to start without a `JWT_SECRET` of at least 32 characters.
+
+Roles:
+- **admin**: two-factor authentication with Google / Microsoft Authenticator is mandatory (QR code on the first login). Sees global statistics (totals only), the user list, can block / unblock / delete users, manages categories and reads the login log.
+- **utilizator**: sees only their own payments; 2FA is optional, from the "Cont" page.
+- **vizitator** (guest, "Intră ca vizitator"): gets a read-only token and sees demo data. Adding, checking and deleting work only in the browser memory (sandbox); the server answers `403` to any change from a guest. A reload brings back the demo data.
+
+The database now has five tables: `users`, `categorii`, `plati`, `metode_plata` (Card, Cash, Transfer bancar, Debit direct) and `jurnal_autentificari` (every login attempt, with result and IP).
+
+Demo accounts:
+
+| User | Email | Password | Role |
+| :--- | :--- | :--- | :--- |
+| misu | misu@gmail.com | sunt misu | admin (2FA set up on first login) |
+| ana | ana@leuculeu.local | parola123 | utilizator |
+| bogdan | bogdan@leuculeu.local | parola123 | utilizator |
+
+```
+cp backend/.env.example backend/.env    # then put a real JWT_SECRET:
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+docker compose down -v && docker compose up -d   # loads the new schema
+```
+
+## Status
+- [x] Stage 10: MariaDB and full CRUD
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose

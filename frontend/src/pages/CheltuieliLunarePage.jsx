@@ -14,12 +14,18 @@ const MODURI_COMPARATIE = [
 function Diferenta({ curent, anterior, fataDe }) {
   const dif = curent - anterior;
   if (Math.abs(dif) < 0.005) return <span className={styles.deltaZero}>= la fel ca {fataDe}</span>;
-  const procent = anterior > 0 ? ` (${dif > 0 ? "+" : ""}${Math.round((dif / anterior) * 100)}%)` : "";
+  const creste = dif > 0;
+  // procentul când există o valoare de comparat, altfel diferența în lei
+  const valoare =
+    anterior > 0
+      ? `${(Math.abs(dif / anterior) * 100).toLocaleString("ro-RO", { maximumFractionDigits: 1 })}%`
+      : formatRon(Math.abs(dif));
   return (
-    <span className={dif > 0 ? styles.deltaUp : styles.deltaDown} title={`față de ${fataDe}`}>
-      {dif > 0 ? "▲ +" : "▼ −"}
-      {formatRon(Math.abs(dif))}
-      {procent}
+    <span
+      className={creste ? styles.deltaUp : styles.deltaDown}
+      title={`${creste ? "+" : "−"}${formatRon(Math.abs(dif))} față de ${fataDe}`}
+    >
+      <span aria-hidden="true">{creste ? "↗" : "↘"}</span> {creste ? "+" : "−"} {valoare}
     </span>
   );
 }

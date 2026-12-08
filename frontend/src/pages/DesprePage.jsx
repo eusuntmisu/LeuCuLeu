@@ -1,3 +1,5 @@
+import styles from "./DesprePage.module.css";
+
 export default function DesprePage() {
   return (
     <section className="panel">
@@ -14,7 +16,16 @@ export default function DesprePage() {
         Aplicația este construită pas cu pas, pe parcursul semestrului, în cadrul
         proiectului de Tehnologii Web.
       </p>
-      <p>Stack: React, Vite, React Router, CSS Modules, json-server.</p>
+      <p>
+        Conturile sunt protejate: parolele se salvează doar ca hash bcrypt, sesiunea este un token
+        JWT semnat de server, păstrat într-un cookie httpOnly, iar administratorul folosește
+        obligatoriu autentificarea în doi pași (Google / Microsoft Authenticator). Vizitatorii pot
+        încerca aplicația pe date demo, fără să modifice baza de date.
+      </p>
+      <p>Stack: React, Vite, React Router, CSS Modules, Express, MariaDB, JWT, bcrypt.</p>
+      <span className={styles.semnatura} aria-hidden="true">
+        LeuCuLeu
+      </span>
     </section>
   );
 }

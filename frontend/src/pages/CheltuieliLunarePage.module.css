@@ -129,16 +129,18 @@
 }
 
 .saved {
-  color: var(--accent-dark);
+  color: var(--success-dark);
 }
 
 .deltaUp {
   color: var(--error-text);
+  font-weight: 600;
   white-space: nowrap;
 }
 
 .deltaDown {
-  color: var(--accent-dark);
+  color: var(--success-dark);
+  font-weight: 600;
   white-space: nowrap;
 }
 

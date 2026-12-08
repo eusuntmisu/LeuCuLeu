@@ -89,13 +89,15 @@ export function valideazaPlata(body, { partial = false, existenta = {} } = {}) {
   valideazaBoolean(body, "finalizat", erori, date, partial);
   valideazaBoolean(body, "anulat", erori, date, partial);
 
-  // null sau lipsa = fara categorie
-  if (!partial || body.categorie_id !== undefined) {
-    const c = body.categorie_id ?? null;
-    if (c !== null && (!Number.isInteger(c) || c <= 0)) {
-      erori.push("categorie_id trebuie sa fie un id valid sau null");
-    } else {
-      date.categorie_id = c;
+  // null sau lipsa = fara categorie / fara metoda de plata
+  for (const camp of ["categorie_id", "metoda_id"]) {
+    if (!partial || body[camp] !== undefined) {
+      const v = body[camp] ?? null;
+      if (v !== null && (!Number.isInteger(v) || v <= 0)) {
+        erori.push(`${camp} trebuie sa fie un id valid sau null`);
+      } else {
+        date[camp] = v;
+      }
     }
   }
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import PlataForm from "../components/PlataForm.jsx";
-import { deletePlata, fetchCategorii, fetchPlata, fetchPlati, updatePlata } from "../api.js";
+import { deletePlata, fetchCategorii, fetchMetode, fetchPlata, fetchPlati, updatePlata } from "../api.js";
 import { comutaAnulare, confirmaAnularea, platiUlterioare } from "../recurente.js";
 import { ETICHETE_FRECVENTA, ETICHETE_TIP, PLATI_PE_AN } from "../constants.js";
 import { ETICHETE_STATUS, formatRon, statusPlata } from "../lunaHelper.js";
@@ -11,6 +11,7 @@ export default function PlataDetaliuPage() {
   const { id } = useParams();
   const [plata, setPlata] = useState(null);
   const [categorii, setCategorii] = useState([]);
+  const [metode, setMetode] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [eroareActiune, setEroareActiune] = useState(null);
@@ -21,11 +22,12 @@ export default function PlataDetaliuPage() {
   useEffect(() => {
     let ignore = false;
 
-    Promise.all([fetchPlata(id), fetchCategorii()])
-      .then(([data, dateCategorii]) => {
+    Promise.all([fetchPlata(id), fetchCategorii(), fetchMetode()])
+      .then(([data, dateCategorii, dateMetode]) => {
         if (!ignore) {
           setPlata(data);
           setCategorii(dateCategorii);
+          setMetode(dateMetode);
           setError(null);
         }
       })
@@ -109,6 +111,7 @@ export default function PlataDetaliuPage() {
         <h2>Editeaza tranzactia</h2>
         <PlataForm
           categorii={categorii}
+          metode={metode}
           initial={plata}
           onSubmit={handleSave}
           submitLabel="Salveaza"
@@ -139,6 +142,9 @@ export default function PlataDetaliuPage() {
 
         <dt>Categorie</dt>
         <dd data-testid="detail-categorie">{plata.categorie_nume ?? "Fara categorie"}</dd>
+
+        <dt>Metodă de plată</dt>
+        <dd data-testid="detail-metoda">{plata.metoda_nume ?? "Nespecificată"}</dd>
 
         <dt>Frecvență</dt>
         <dd>
